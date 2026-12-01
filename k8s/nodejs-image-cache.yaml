@@ -19,7 +19,7 @@ spec:
         - name: dockerconfigjson-github-com
       containers:
         - name: image-cache
-          image: ghcr.io/petr-kalinin/algoprog:23adfc8943a836d64e7dae18e9123ef9703e3ccf
+          image: ghcr.io/petr-kalinin/algoprog:e1ea59373eccbbee9566196606617413d420078d
           imagePullPolicy: IfNotPresent
           command: ["/bin/sleep", "infinity"]
           resources:

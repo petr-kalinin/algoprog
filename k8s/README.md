@@ -11,8 +11,8 @@ Ingress template. Archive and Redash are not deployed here.
 **Apply files individually.** Do not run `kubectl apply -n default -f k8s/`: the directory
 contains both `db-bootstrap.yaml` (an unauthenticated, restore-only MongoDB)
 and `db-deployment.yaml` (its authenticated replacement). It also contains an
-unrendered FVE template. The image tags in the Deployments are a snapshot of
-the live cluster on 2026-10-11; GitHub Actions changes the deployed images on
+unrendered FVE template. The main app image tags are a snapshot of
+the live cluster on 2026-12-01; GitHub Actions changes the deployed images on
 later releases. Check the current image before reapplying a Deployment manifest
 so an older snapshot does not replace a newer release.
 
