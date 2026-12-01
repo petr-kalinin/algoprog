@@ -45,4 +45,4 @@ RUN yarn run build
 
 EXPOSE 3000
 
-CMD [ "yarn", "run", "start:server" ]
+CMD [ "node", "./build/server/server.bundle.js" ]

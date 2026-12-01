@@ -1,4 +1,5 @@
 import * as mailparser from 'mailparser'
+import { readFileSync } from 'fs'
 
 import { Mutex } from 'async-mutex'
 import { SMTPServer, SMTPServerDataStream, SMTPServerSession } from 'smtp-server'
@@ -111,7 +112,15 @@ export class OtpGetter {
         await this.messageMutex.runExclusive(() => this.onMessageImpl(message, source))
     }
 
-    async runSmtp() {
+    runSmtp() {
+        const certFile = process.env.SMTP_TLS_CERT_FILE
+        const keyFile = process.env.SMTP_TLS_KEY_FILE
+        if (Boolean(certFile) !== Boolean(keyFile)) {
+            throw new Error('Both SMTP_TLS_CERT_FILE and SMTP_TLS_KEY_FILE are required')
+        }
+        let cert = certFile ? readFileSync(certFile) : undefined
+        let key = keyFile ? readFileSync(keyFile) : undefined
+
         const onData = (stream: SMTPServerDataStream, session: SMTPServerSession, callback: (err?: Error | null) => void) => {
             this.addToLog("[smtp] recv data")
             let text = ""
@@ -128,10 +137,31 @@ export class OtpGetter {
         this.server = new SMTPServer({
             logger: false,
             authOptional: true,
-            onData
+            onData,
+            ...(cert && key ? { cert, key } : {})
+        })
+        this.server.on('error', (error: Error & { code?: string }) => {
+            this.addToLog(`[smtp] Connection error: ${error.code || error.name}`)
         })
         this.server.listen(+process.env["SMTP_PORT"] || 1025, "0.0.0.0")
         this.addToLog("[smtp] Smtp server running")
+
+        if (certFile && keyFile) {
+            setInterval(() => {
+                try {
+                    const nextCert = readFileSync(certFile)
+                    const nextKey = readFileSync(keyFile)
+                    if (!nextCert.equals(cert!) || !nextKey.equals(key!)) {
+                        this.server!.updateSecureContext({ cert: nextCert, key: nextKey })
+                        cert = nextCert
+                        key = nextKey
+                        this.addToLog('[smtp] TLS certificate reloaded')
+                    }
+                } catch (error) {
+                    this.addToLog(`[smtp] TLS certificate reload failed: ${error instanceof Error ? error.message : String(error)}`)
+                }
+            }, 60 * 1000).unref()
+        }
     }
 
     async dropOldLoop() {

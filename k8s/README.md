@@ -126,8 +126,10 @@ those separately.
 
 ## Main app and Notes
 
-Deploy the private image pull credential, preload the main image, then start
-the app and its private Service:
+On a new cluster, first complete the public routes and DNS steps below and
+wait for `certificate/algoprog-ru-tls` to become Ready. The main app mounts
+that Secret at startup. Then deploy the private image pull credential,
+preload the main image, and start the app and its private Service:
 
 ```sh
 kubectl apply -n default -f k8s/ghcr-secret.yaml
@@ -184,6 +186,10 @@ records must reach Traefik before that certificate can become Ready. The
 literal domain and rendered file must remain outside Git.
 
 `smtp-route.yaml` sends incoming TCP port 25 from Traefik to `nodejs:1025`.
+The app mounts the cert-manager `algoprog-ru-tls` Secret for SMTP STARTTLS and
+reloads it after renewal. Create the certificate before starting `nodejs`;
+its pod cannot start without the Secret. SMTP connection errors are logged
+without stopping the HTTP site.
 The route does not itself test delivery; check the hosting provider's port 25
 policy and end-to-end mail reception separately.
 
