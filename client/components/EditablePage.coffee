@@ -33,7 +33,6 @@ X и Z выбери случайно как согласные, Y — как г�
 Не пиши комментариев в программе!
 """
 
-
 class SimplePage extends React.Component
     updatePreElements: () =>
         insertHoneypots @statementEl, [HONEYPOT1, HONEYPOT2]
